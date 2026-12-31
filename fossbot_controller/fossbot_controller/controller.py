@@ -1,3 +1,6 @@
+import rclpy
+from rclpy.node import Node
+from geometry_msgs.msg import Twist
 import tkinter as tk
 
 
@@ -74,6 +77,15 @@ class RobotController:
 
         self.speed = 0.0
 
+        self.node = Node("fossbot_controller")
+        self.publisher = self.node.create_publisher(
+            Twist, "/cmd_vel", 10
+        )
+
+        self.window.protocol("WM_DELETE_WINDOW", self.close)
+        self.window.bind("<FocusOut>", self.stop)
+        self.publish_velocity()
+
     def on_click(self, event):
         if event.y < 180:
             self.speed = 0.2
@@ -88,13 +100,35 @@ class RobotController:
         self.speed = 0.0
         self.status.config(text="Status: STOPPED", fg="white")
 
+    def publish_velocity(self):
+        msg = Twist()
+        msg.linear.x = self.speed
+        self.publisher.publish(msg)
+        rclpy.spin_once(self.node, timeout_sec=0.0)
+        self.window.after(100, self.publish_velocity)
+
+    def close(self):
+        self.stop()
+        self.publisher.publish(Twist())
+        self.window.destroy()
+
     def run(self):
         self.window.mainloop()
 
 
 def main():
+    rclpy.init()
     controller = RobotController()
-    controller.run()
+
+    try:
+        controller.run()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if rclpy.ok():
+            controller.publisher.publish(Twist())
+        controller.node.destroy_node()
+        rclpy.try_shutdown()
 
 
 if __name__ == "__main__":
