@@ -25,6 +25,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'controller = fossbot_controller.controller:main',
         ],
     },
 )
