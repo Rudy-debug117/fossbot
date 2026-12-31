@@ -67,6 +67,27 @@ class RobotController:
         )
         self.status.pack(pady=15)
 
+        self.canvas.bind("<ButtonPress-1>", self.on_click)
+        self.canvas.bind("<ButtonRelease-1>", self.stop)
+        self.canvas.bind("<Leave>", self.stop)
+        self.window.bind("<space>", self.stop)
+
+        self.speed = 0.0
+
+    def on_click(self, event):
+        if event.y < 180:
+            self.speed = 0.2
+            self.status.config(text="Status: FORWARD", fg="#4ADE80")
+        elif event.y > 180:
+            self.speed = -0.2
+            self.status.config(text="Status: BACKWARD", fg="#FF5263")
+        else:
+            self.stop()
+
+    def stop(self, event=None):
+        self.speed = 0.0
+        self.status.config(text="Status: STOPPED", fg="white")
+
     def run(self):
         self.window.mainloop()
 
